@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sprite Animator example</title>
+  <style>
+    body {
+      margin: 2rem;
+      background: #333;
+      color: #fff;
+      font: 16px system-ui, sans-serif;
+    }
+
+    #stage {
+      position: relative;
+      overflow: hidden;
+      width: 128px;
+      height: 128px;
+      background: #1a1a1a;
+    }
+
+    .sprite-animator {
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+    }
+
+    button {
+      margin: 1rem 0.25rem 0 0;
+      padding: 0.5rem 0.75rem;
+      cursor: pointer;
+    }
+
+    select {
+      margin: 1rem 0.25rem 0 0;
+      padding: 0.5rem;
+    }
+
+    .options-card {
+      display: grid;
+      gap: 0.75rem;
+      max-width: 32rem;
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #2b2b2b;
+      border: 1px solid #444;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 0.5rem 1rem;
+    }
+
+    #animationControl {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: 1rem;
+    }
+
+    #animationControl[hidden] {
+      display: none;
+    }
+
+    #animationHint {
+      color: #aaa;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    label>input,
+    label>select {
+      margin: 0;
+      min-width: 0;
+      flex: 1;
+    }
+
+    label>input[type="checkbox"] {
+      flex: unset;
+    }
+
+    output {
+      color: #aaa;
+    }
+
+    .loading-method {
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="stage"></div>
+  <p class="loading-method">Loading method: classic script tag (<code>../dist/sprite-animator.browser.js</code>)</p>
+  <div>
+    <label>
+      Sprite
+      <select id="sprite">
+        <option value="forest">Forest Druid</option>
+        <option value="crimson">Crimson Robe</option>
+        <option value="washer">Washer</option>
+        <option value="hero">Hero</option>
+      </select>
+    </label>
+    <span id="animationControl" hidden>
+      <label>
+        Animation
+        <select id="animation"></select>
+      </label>
+      <small id="animationHint">These animations share one sprite file and use a different playback mode.</small>
+    </span>
+    <div class="playback-controls">
+      <button id="play" type="button" disabled>Play</button>
+      <button id="pause" type="button" disabled>Pause</button>
+      <button id="resume" type="button" disabled>Resume</button>
+      <button id="stop" type="button" disabled>Stop</button>
+      <button id="reset" type="button" disabled>Reset</button>
+    </div>
+  </div>
+  <section class="options-card">
+    <strong>API options</strong>
+    <div class="options-grid">
+      <label>Frame width <output id="frameWidth"></output></label>
+      <label>Frame height <output id="frameHeight"></output></label>
+      <label>Columns <output id="columns"></output></label>
+      <label>Frame count <input id="frameCount" type="number" min="1" step="1" value="24"></label>
+      <label>FPS <input id="fps" type="number" min="0.1" step="0.1" value="12"></label>
+      <label>Scale
+        <select id="scale">
+          <option value="auto">auto</option>
+          <option value="fit">fit</option>
+          <option value="0.333">0.333</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+        </select>
+      </label>
+      <label>Max scale <input id="maxScale" type="number" min="0.1" step="0.1" value="Infinity"></label>
+      <label>Align
+        <select id="align">
+          <option>center</option>
+          <option>top left</option>
+          <option>top</option>
+          <option>top right</option>
+          <option>left</option>
+          <option>right</option>
+          <option>bottom left</option>
+          <option>bottom</option>
+          <option>bottom right</option>
+        </select>
+      </label>
+      <label>Speed <input id="speed" type="number" step="0.25" value="1"></label>
+      <label>Rotation <input id="rotation" type="number" step="1" value="0"></label>
+      <label>CSS class <input id="className" value="sprite-animator"></label>
+      <label><input id="loop" type="checkbox" checked> Loop</label>
+      <label><input id="flipX" type="checkbox"> Flip X</label>
+      <label><input id="flipY" type="checkbox"> Flip Y</label>
+      <label><input id="autoplay" type="checkbox" checked> Autoplay</label>
+    </div>
+  </section>
+
+  <script src="../dist/sprite-animator.browser.js"></script>
+  <script>
+    var stage = document.getElementById("stage");
+    var animation;
+    var sprites = {
+      forest: {
+        src: "../sprites/forest-druid/forest-druid-walk.png",
+        frameWidth: 384,
+        frameHeight: 384,
+        columns: 5,
+        frameCount: 24,
+        scale: 1 / 3
+      },
+      crimson: {
+        src: "../sprites/crimson-robe/crimson-robe.png",
+        frameWidth: 256,
+        frameHeight: 256,
+        columns: 4,
+        frameCount: 16
+      },
+      washer: {
+        src: "../sprites/washer/washer.png",
+        frameWidth: 108,
+        frameHeight: 124,
+        columns: 8,
+        frameCount: 8,
+        fps: 8
+      },
+      hero: {
+        src: "../sprites/hero/hero.png",
+        frameWidth: 32,
+        frameHeight: 32,
+        columns: 8,
+        frameCount: 24,
+        animations: {
+          idle: { row: 0, frameCount: 4, fps: 6 },
+          run: { row: 1, frameCount: 8, fps: 12 },
+          hit: { row: 2, frameCount: 3, fps: 10, loop: false }
+        }
+      }
+    };
+
+    function setControlsEnabled(enabled) {
+      ["play", "pause", "resume", "stop", "reset"].forEach(function (id) {
+        document.getElementById(id).disabled = !enabled;
+      });
+    }
+
+    function readOptions() {
+      var scale = document.getElementById("scale").value;
+      return {
+        frameCount: +document.getElementById("frameCount").value,
+        fps: +document.getElementById("fps").value,
+        scale: scale === "auto" || scale === "fit" ? scale : +scale,
+        maxScale: +document.getElementById("maxScale").value || Infinity,
+        align: document.getElementById("align").value,
+        speed: +document.getElementById("speed").value,
+        rotation: +document.getElementById("rotation").value,
+        loop: document.getElementById("loop").checked,
+        flipX: document.getElementById("flipX").checked,
+        flipY: document.getElementById("flipY").checked,
+        autoplay: document.getElementById("autoplay").checked,
+        className: document.getElementById("className").value
+      };
+    }
+
+    function updateAnimationControls(source, name) {
+      var control = document.getElementById("animationControl");
+      var select = document.getElementById("animation");
+      select.innerHTML = "";
+      if (!source.animations) {
+        control.hidden = true;
+        return;
+      }
+      Object.keys(source.animations).forEach(function (animationName) {
+        select.add(new Option(animationName, animationName));
+      });
+      select.value = name || Object.keys(source.animations)[0];
+      control.hidden = false;
+    }
+
+    function applyAnimationControls(source, name) {
+      var definition = source.animations && source.animations[name];
+      if (!definition) {
+        return;
+      }
+      document.getElementById("frameCount").value = definition.frameCount;
+      document.getElementById("fps").value = definition.fps || 12;
+      document.getElementById("loop").checked = definition.loop !== false;
+    }
+
+    function loadSprite(name) {
+      if (animation) {
+        animation.destroy();
+      }
+      setControlsEnabled(false);
+      var source = sprites[name];
+      document.getElementById("frameWidth").textContent = source.frameWidth;
+      document.getElementById("frameHeight").textContent = source.frameHeight;
+      document.getElementById("columns").textContent = source.columns;
+      document.getElementById("frameCount").value = source.frameCount;
+      document.getElementById("fps").value = source.fps || 12;
+      document.getElementById("loop").checked = source.loop !== false;
+      updateAnimationControls(source);
+      animation = new SpriteAnimator(stage, Object.assign({}, source, readOptions()));
+      animation.onReady = function () {
+        if (source.animations) {
+          var animationName = document.getElementById("animation").value;
+          applyAnimationControls(source, animationName);
+          animation.play(animationName);
+        }
+        setControlsEnabled(true);
+      };
+    }
+
+    document.getElementById("play").onclick = function () { animation.play(); };
+    document.getElementById("pause").onclick = function () { animation.pause(); };
+    document.getElementById("resume").onclick = function () { animation.resume(); };
+    document.getElementById("stop").onclick = function () { animation.stop(); };
+    document.getElementById("reset").onclick = function () { animation.reset(); };
+    document.getElementById("sprite").onchange = function (event) {
+      loadSprite(event.target.value);
+    };
+    document.getElementById("animation").onchange = function (event) {
+      var source = sprites[document.getElementById("sprite").value];
+      applyAnimationControls(source, event.target.value);
+      animation.play(event.target.value);
+    };
+    ["fps", "scale", "maxScale", "align", "speed", "rotation", "loop", "flipX", "flipY", "className", "frameCount"].forEach(function (id) {
+      document.getElementById(id).oninput = document.getElementById(id).onchange = function () {
+        if (animation) {
+          animation.set(readOptions());
+        }
+      };
+    });
+    document.getElementById("autoplay").onchange = function () {
+      if (animation) {
+        this.checked ? animation.play() : animation.pause();
+      }
+    };
+
+    loadSprite("forest");
+  </script>
+</body>
+
+</html>

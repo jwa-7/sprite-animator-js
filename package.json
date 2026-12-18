@@ -1,0 +1,32 @@
+{
+  "name": "sprite-animator-js",
+  "version": "0.1.0",
+  "description": "A small DOM and CSS sprite-sheet animator.",
+  "type": "module",
+  "main": "./dist/sprite-animator.js",
+  "module": "./dist/sprite-animator.js",
+  "exports": {
+    ".": {
+      "import": "./dist/sprite-animator.js",
+      "default": "./dist/sprite-animator.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "rollup --config",
+    "dev": "concurrently --kill-others-on-fail \"rollup --config --watch\" \"live-server --port=8765 --open=/examples/responsive-example.html\"",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "live-server": "^1.2.2",
+    "rollup": "^4.52.5"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true
+  }
+}
