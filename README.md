@@ -35,7 +35,8 @@ Then open the same paths on port `8000`.
 build watcher and web server together.
 
 Each example has a sprite selector for the Forest Druid, Crimson Robe, Washer,
-and Hero sprites.
+Dryer, and Hero sprites. The generated Dryer sheet has two rows: idle with the
+door open, and closed-door running with moving clothes.
 
 Each example also has an **API options** card. Change a value to see its effect
 immediately. The frame size and grid values are shown from the selected sprite;
@@ -311,8 +312,14 @@ The example sprites are from [AutoSprite](https://www.autosprite.io/):
 The local license files are included with each sprite folder. CC0 allows use,
 modification, and redistribution, including commercial use.
 
+The Dryer sprite is a generated demo asset included in
+`sprites/dryer/dryer.png`; its two rows demonstrate idle with the door open and
+closed-door running with moving clothes.
+
 ## AI disclosure
 
 The library code, examples, and this documentation were created and edited
 with help from AI. The sprite assets were made available through AutoSprite;
 their local license files are the source of the asset license information.
+
+> The Washer and Dryer demo sprites are AI-generated because suitable resources were not available. They are demonstration assets only. For production or commercial use, please source, purchase, or commission artwork from a professional artist.

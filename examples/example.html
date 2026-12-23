@@ -106,6 +106,7 @@
         <option value="forest">Forest Druid</option>
         <option value="crimson">Crimson Robe</option>
         <option value="washer">Washer</option>
+        <option value="dryer">Dryer</option>
         <option value="hero">Hero</option>
       </select>
     </label>
@@ -192,6 +193,18 @@
         columns: 8,
         frameCount: 8,
         fps: 8
+      },
+      dryer: {
+        src: "../sprites/dryer/dryer.png",
+        frameWidth: 256,
+        frameHeight: 512,
+        columns: 4,
+        frameCount: 8,
+        scale: 0.5,
+        animations: {
+          idle: { row: 0, frameCount: 4, fps: 4 },
+          running: { row: 1, frameCount: 4, fps: 8 }
+        }
       },
       hero: {
         src: "../sprites/hero/hero.png",
